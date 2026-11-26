@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda do Salão</title>
+<style>
+:root{--bg:#fbf4f6;--card:#fff;--tx:#2a2230;--mut:#7d7186;--pri:#d6336c;--pri2:#fde7ef;--ok:#198754;--bad:#c62828;--line:#eee3e8;--warn:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:16px}
+header{background:var(--pri);color:#fff;padding:10px 14px 0;position:sticky;top:0;z-index:5}
+header h1{margin:0 0 6px;font-size:18px}
+nav{display:flex}
+nav button{flex:1;background:transparent;border:0;color:#ffd6e5;padding:9px 2px;font-size:13px;border-bottom:3px solid transparent;cursor:pointer;position:relative}
+nav button.on{color:#fff;border-bottom-color:#fff;font-weight:700}
+nav .bd{background:#fff;color:var(--pri);border-radius:9px;font-size:11px;padding:0 6px;margin-left:3px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(80,30,60,.08)}
+h2{font-size:16px;margin:0 0 10px}
+button,input,select,textarea{font:inherit}
+input,select,textarea{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--tx);max-width:100%}
+textarea{width:100%;min-height:70px}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.red{background:#fdeaea;color:var(--bad)}
+.btn.grn{background:#e3f5ea;color:var(--ok)}
+.btn.sm{padding:7px 11px;font-size:14px}
+.btn.big{width:100%;padding:14px;font-size:17px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.row>input[type=text],.row>input[type=tel],.row>select{flex:1;min-width:120px}
+.lbl{font-size:13px;color:var(--mut);margin:8px 0 3px;display:block}
+.full{width:100%}
+.dateRow{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:10px}
+.dateRow button{background:var(--pri2);color:var(--pri);border:0;border-radius:10px;padding:8px 14px;font-size:18px;cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.week button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 0;cursor:pointer;line-height:1.2}
+.week button small{display:block;color:var(--mut);font-size:11px}
+.week button b{font-size:16px}
+.week button.on{background:var(--pri);color:#fff;border-color:var(--pri)}.week button.on small{color:#ffd6e5}
+.week button.hj b{text-decoration:underline}
+.cnt{font-size:11px;color:var(--pri)}.week button.on .cnt{color:#fff}
+.ap{display:flex;gap:10px;border-left:5px solid var(--pri);background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(80,30,60,.08)}
+.ap.ok{border-left-color:var(--ok);background:#f3fbf6}
+.ap.falta,.ap.canc{border-left-color:#aaa;background:#f6f6f6;color:var(--mut)}
+.ap .hr{min-width:58px;font-weight:700;font-size:18px}
+.ap .hr small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.ap .inf{flex:1}
+.ap .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;border-radius:10px;padding:2px 8px;background:var(--pri2);color:var(--pri);display:inline-block}
+.chip.ok{background:#e3f5ea;color:var(--ok)}.chip.x{background:#eee;color:#777}
+.mut{color:var(--mut);font-size:13px}
+.warn{background:var(--warn);border-radius:10px;padding:10px;margin-bottom:12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:21px}.stat span{font-size:13px;color:var(--mut)}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99;font-size:14px;max-width:90%}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:360px}.modal p{margin:0 0 14px}
+.modal .row{justify-content:flex-end;margin:0}
+a.btn{text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">💇‍♀️ Agenda do Salão</h1><nav id="nav"></nav></header>
+<main id="app"></main>
+<div id="toast"></div><div id="ov"></div>
+
+<script>
+var KEY='salao_v1';
+var DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var ST={ag:'Agendado',ok:'Atendido',falta:'Faltou',canc:'Cancelado'};
+var $=function(i){return document.getElementById(i)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var parseD=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+var hoje=function(){return ymd(new Date())};
+var addDays=function(ds,n){var d=parseD(ds);d.setDate(d.getDate()+n);return ymd(d)};
+var toMin=function(t){var a=t.split(':').map(Number);return a[0]*60+a[1]};
+var fromMin=function(m){return pad(Math.floor(m/60))+':'+pad(m%60)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var money=function(v){return 'R$ '+(Number(v)||0).toFixed(2).replace('.',',')};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var fmtDia=function(ds){var d=parseD(ds);return DIAS[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+var fmtData=function(ds){return ds.slice(8)+'/'+ds.slice(5,7)+'/'+ds.slice(0,4)};
+var diasEntre=function(a,b){return Math.round((parseD(b)-parseD(a))/86400000)};
+var byNome=function(a,b){return a.nome.localeCompare(b.nome,'pt-BR')};
+
+function defaults(){return {
+ config:{nome:'Meu Salão',ini:'08:00',fim:'19:00',passo:30,retorno:45,
+  msgLembrete:'Oi {nome}! Passando para lembrar do seu horário {dia} às {hora} ({servico}). Posso confirmar? 💇‍♀️',
+  msgRetorno:'Oi {nome}! Faz um tempinho desde seu último atendimento ({servico}). Quer agendar um horário essa semana? 😊'},
+ clientes:[],
+ servicos:[{id:'s1',nome:'Corte',preco:60,min:60},{id:'s2',nome:'Escova',preco:40,min:45},{id:'s3',nome:'Manicure',preco:30,min:45},{id:'s4',nome:'Pedicure',preco:35,min:45},{id:'s5',nome:'Hidratação',preco:70,min:60}],
+ agend:[]}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.agend){var d=defaults();s.config=Object.assign(d.config,s.config||{});return s}}catch(e){}return defaults()}
+var DB=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Não foi possível salvar neste navegador')}}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},2800)}
+function dlg(msg,o){
+ o=o||{};
+ return new Promise(function(res){
+  var ov=$('ov');
+  ov.innerHTML='<div class="modal"><p>'+esc(msg)+'</p><div class="row"><button class="btn sec" id="dno">Cancelar</button><button class="btn" id="dyes">'+(o.ok||'OK')+'</button></div></div>';
+  ov.style.display='flex';
+  var fim=function(v){ov.style.display='none';ov.innerHTML='';res(v)};
+  $('dno').onclick=function(){fim(false)};$('dyes').onclick=function(){fim(true)};
+ });
+}
+
+/* ---------- regras ---------- */
+var S={view:'agenda',date:hoje(),edit:null,cli:null,q:'',month:hoje().slice(0,7)};
+var cliById=function(id){return DB.clientes.find(function(c){return c.id===id})};
+var svById=function(id){return DB.servicos.find(function(s){return s.id===id})};
+function agDia(ds){return DB.agend.filter(function(a){return a.data===ds}).sort(function(a,b){return a.hora<b.hora?-1:(a.hora>b.hora?1:0)})}
+function ativos(ds){return agDia(ds).filter(function(a){return a.status==='ag'||a.status==='ok'})}
+function primeiroNome(n){return String(n||'').trim().split(/\s+/)[0]||''}
+function wa(tel,msg){var d=String(tel||'').replace(/\D/g,'');if(!d)return '';if(d.length<=11)d='55'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg)}
+function fill(t,o){return t.replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
+function svNome(a){return (a.sv&&a.sv.length)?a.sv.map(function(s){return s.nome}).join(' + '):'Atendimento'}
+function livres(ds){
+ var c=DB.config,cur=toMin(c.ini),fim=toMin(c.fim),out=[];
+ ativos(ds).forEach(function(a){var s=toMin(a.hora),e=s+(a.min||0);if(s-cur>=c.passo)out.push([cur,s]);cur=Math.max(cur,e)});
+ if(fim-cur>=c.passo)out.push([cur,fim]);
+ return out;
+}
+function retornos(){
+ var h=hoje(),lim=DB.config.retorno,out=[];
+ DB.clientes.forEach(function(c){
+  var feitos=DB.agend.filter(function(a){return a.clienteId===c.id&&a.status==='ok'}).sort(function(a,b){return a.data<b.data?-1:1});
+  if(!feitos.length)return;
+  var fut=DB.agend.some(function(a){return a.clienteId===c.id&&a.status==='ag'&&a.data>=h});
+  if(fut)return;
+  var ult=feitos[feitos.length-1],dias=diasEntre(ult.data,h);
+  if(dias>=lim)out.push({c:c,ult:ult,dias:dias});
+ });
+ return out.sort(function(a,b){return b.dias-a.dias});
+}
+
+/* ---------- navegação ---------- */
+function tabs(){
+ var n=retornos().length;
+ var t=[['agenda','Agenda'],['clientes','Clientes'],['retornos','Retornos'+(n?'<span class="bd">'+n+'</span>':'')],['resumo','Resumo'],['ajustes','Ajustes']];
+ $('nav').innerHTML=t.map(function(x){var on=S.view===x[0]||(x[0]==='agenda'&&S.view==='form')||(x[0]==='clientes'&&S.view==='ficha');return '<button class="'+(on?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+ $('ttl').textContent='💇‍♀️ '+DB.config.nome;
+}
+function go(v){S.view=v;render()}
+function render(){
+ tabs();
+ var f={agenda:vAgenda,form:vForm,clientes:vClientes,ficha:vFicha,retornos:vRetornos,resumo:vResumo,ajustes:vAjustes}[S.view];
+ $('app').innerHTML=f();
+ window.scrollTo(0,0);
+}
+
+/* ---------- agenda ---------- */
+function vAgenda(){
+ var ds=S.date,h=hoje(),amanha=addDays(h,1);
+ var d0=parseD(ds),ini=addDays(ds,-d0.getDay());
+ var out='<div class="dateRow"><button onclick="mover(-1)">‹</button><input type="date" value="'+ds+'" onchange="S.date=this.value||hoje();render()"><button onclick="mover(1)">›</button></div>';
+ out+='<div class="week">';
+ for(var i=0;i<7;i++){var x=addDays(ini,i),n=ativos(x).length;
+  out+='<button class="'+(x===ds?'on ':'')+(x===h?'hj':'')+'" onclick="S.date=\''+x+'\';render()"><small>'+DIAS[i]+'</small><b>'+x.slice(8)+'</b><span class="cnt">'+(n?n+(n>1?' hor.':' hor.'):'&nbsp;')+'</span></button>';}
+ out+='</div>';
+ var lem=agDia(amanha).filter(function(a){return a.status==='ag'&&!a.lem&&(cliById(a.clienteId)||{}).tel});
+ if(lem.length){
+  out+='<div class="card"><h2>🔔 Lembretes de amanhã ('+lem.length+')</h2>';
+  lem.forEach(function(a){var c=cliById(a.clienteId);
+   out+='<div class="row"><span style="flex:1"><b>'+a.hora+'</b> '+esc(c.nome)+'</span><a class="btn grn sm" target="_blank" rel="noopener" href="'+msgLembrete(a)+'" onclick="marcaLem(\''+a.id+'\')">Enviar WhatsApp</a></div>';});
+  out+='</div>';
+ }
+ out+='<div class="row" style="justify-content:space-between"><b>'+fmtDia(ds)+(ds===h?' · hoje':'')+'</b><button class="btn" onclick="novoAg()">+ Novo horário</button></div>';
+ var lista=agDia(ds);
+ if(!lista.length)out+='<div class="card mut" style="text-align:center">Nenhum horário neste dia.</div>';
+ lista.forEach(function(a){out+=cardAg(a)});
+ var lv=livres(ds);
+ out+='<div class="card mut">🕐 <b>Livres:</b> '+(lv.length?lv.map(function(x){return fromMin(x[0])+'–'+fromMin(x[1])}).join(' · '):'sem janelas')+'</div>';
+ var tot=lista.filter(function(a){return a.status==='ok'}).reduce(function(s,a){return s+(+a.preco||0)},0);
+ var prev=lista.filter(function(a){return a.status==='ag'}).reduce(function(s,a){return s+(+a.preco||0)},0);
+ if(lista.length)out+='<div class="card mut">Recebido no dia: <b>'+money(tot)+'</b>'+(prev?' · A receber dos agendados: <b>'+money(prev)+'</b>':'')+'</div>';
+ return out;
+}
+function mover(n){S.date=addDays(S.date,n);render()}
+function msgLembrete(a){
+ var c=cliById(a.clienteId),h=hoje();
+ var dia=a.data===addDays(h,1)?'amanhã':(a.data===h?'hoje':'dia '+fmtData(a.data).slice(0,5));
+ return wa(c.tel,fill(DB.config.msgLembrete,{nome:primeiroNome(c.nome),dia:dia,hora:a.hora,servico:svNome(a)}));
+}
+function marcaLem(id){var a=DB.agend.find(function(x){return x.id===id});if(a){a.lem=true;save();setTimeout(render,400)}}
+function cardAg(a){
+ var c=cliById(a.clienteId)||{nome:'(cliente removido)'},fim=fromMin(toMin(a.hora)+(a.min||0));
+ var out='<div class="ap '+a.status+'"><div class="hr">'+a.hora+'<small>até '+fim+'</small></div><div class="inf"><b>'+esc(c.nome)+'</b> <span class="chip '+(a.status==='ok'?'ok':(a.status==='ag'?'':'x'))+'">'+ST[a.status]+'</span>'+(a.lem&&a.status==='ag'?' <span class="chip ok">lembrado</span>':'')+
+  '<div>'+esc(svNome(a))+' · '+money(a.preco)+'</div>'+(a.obs?'<div class="mut">'+esc(a.obs)+'</div>':'')+'<div class="acts">';
+ if(a.status==='ag'){
+  out+='<button class="btn grn sm" onclick="setSt(\''+a.id+'\',\'ok\')">✔ Atendeu</button><button class="btn sec sm" onclick="setSt(\''+a.id+'\',\'falta\')">Faltou</button><button class="btn sec sm" onclick="setSt(\''+a.id+'\',\'canc\')">Cancelar</button>';
+  if(c.tel)out+='<a class="btn sec sm" target="_blank" rel="noopener" href="'+msgLembrete(a)+'" onclick="marcaLem(\''+a.id+'\')">WhatsApp</a>';
+ }else out+='<button class="btn sec sm" onclick="setSt(\''+a.id+'\',\'ag\')">Desfazer</button>';
+ out+='<button class="btn sec sm" onclick="editAg(\''+a.id+'\')">Editar</button></div></div></div>';
+ return out;
+}
+function setSt(id,st){var a=DB.agend.find(function(x){return x.id===id});if(!a)return;a.status=st;save();toast(st==='ok'?'Atendimento registrado ✔':'Atualizado');render()}
+
+/* ---------- novo / editar horário ---------- */
+function novoAg(cliId){
+ var lv=livres(S.date),h=lv.length?fromMin(lv[0][0]):DB.config.ini;
+ var s=DB.servicos[0];
+ S.edit={data:S.date,hora:h,clienteId:cliId||'',sv:[],preco:0,min:DB.config.passo,obs:'',status:'ag'};
+ S.view='form';render();
+}
+function editAg(id){var a=DB.agend.find(function(x){return x.id===id});S.edit=JSON.parse(JSON.stringify(a));S.view='form';render()}
+function vForm(){
+ var a=S.edit,cl=DB.clientes.slice().sort(byNome),ids=(a.sv||[]).map(function(s){return s.id});
+ var out='<div class="card"><h2>'+(a.id?'Editar horário':'Novo horário')+'</h2>'+
+  '<label class="lbl">Cliente</label><select id="fc" class="full" onchange="$(\'novoc\').style.display=this.value===\'novo\'?\'block\':\'none\'"><option value="">— escolha —</option>'+cl.map(function(c){return '<option value="'+c.id+'"'+(a.clienteId===c.id?' selected':'')+'>'+esc(c.nome)+'</option>'}).join('')+'<option value="novo">+ Nova cliente</option></select>'+
+  '<div id="novoc" style="display:none"><label class="lbl">Nome da nova cliente</label><input id="nn" type="text" class="full"><label class="lbl">WhatsApp (com DDD)</label><input id="nt" type="tel" class="full" placeholder="(32) 99999-9999"></div>'+
+  '<div class="row" style="margin-top:8px"><div style="flex:1"><label class="lbl">Data</label><input id="fd" type="date" class="full" value="'+a.data+'"></div><div style="flex:1"><label class="lbl">Hora</label><input id="fh" type="time" class="full" value="'+a.hora+'"></div></div>'+
+  '<label class="lbl">Serviços</label>'+DB.servicos.map(function(s){return '<label class="chk"><input type="checkbox" class="sv" value="'+s.id+'"'+(ids.indexOf(s.id)>=0?' checked':'')+' onchange="recalc()"> '+esc(s.nome)+' <span class="mut">'+money(s.preco)+' · '+s.min+' min</span></label>'}).join('')+
+  '<div class="row"><div style="flex:1"><label class="lbl">Valor (R$)</label><input id="fp" type="number" step="0.01" min="0" class="full" value="'+(a.preco||0)+'"></div><div style="flex:1"><label class="lbl">Duração (min)</label><input id="fm" type="number" step="5" min="5" class="full" value="'+(a.min||30)+'"></div></div>'+
+  '<label class="lbl">Observação</label><input id="fo" type="text" class="full" value="'+esc(a.obs||'')+'" placeholder="Ex.: alisamento, cor 7.1...">';
+ if(a.id)out+='<label class="lbl">Situação</label><select id="fs" class="full">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(a.status===k?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select>';
+ out+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveAg()">Salvar</button><button class="btn sec" onclick="go(\'agenda\')">Voltar</button>'+(a.id?'<button class="btn red" onclick="delAg()">Excluir</button>':'')+'</div></div>';
+ return out;
+}
+function recalc(){
+ var p=0,m=0;
+ [].slice.call(document.querySelectorAll('.sv:checked')).forEach(function(x){var s=svById(x.value);if(s){p+=+s.preco;m+=+s.min}});
+ $('fp').value=p;if(m)$('fm').value=m;
+}
+async function saveAg(){
+ var a=S.edit,cid=$('fc').value;
+ if(cid==='novo'){
+  var nome=$('nn').value.trim();if(!nome){toast('Informe o nome da cliente');return}
+  var c={id:uid(),nome:nome,tel:$('nt').value.trim(),obs:''};DB.clientes.push(c);cid=c.id;
+ }
+ if(!cid){toast('Escolha a cliente');return}
+ var data=$('fd').value,hora=$('fh').value;
+ if(!data||!hora){toast('Informe data e hora');return}
+ var sv=[].slice.call(document.querySelectorAll('.sv:checked')).map(function(x){var s=svById(x.value);return {id:s.id,nome:s.nome}});
+ var min=Math.max(5,parseInt($('fm').value)||30),preco=parseFloat($('fp').value)||0;
+ var st=a.id?$('fs').value:'ag';
+ if(st==='ag'||st==='ok'){
+  var ini=toMin(hora),fim=ini+min;
+  var conf=ativos(data).find(function(o){return o.id!==a.id&&toMin(o.hora)<fim&&ini<toMin(o.hora)+(o.min||0)});
+  if(conf){var cc=cliById(conf.clienteId);
+   if(!await dlg('Esse horário bate com '+(cc?cc.nome:'outro atendimento')+' ('+conf.hora+'). Marcar mesmo assim?',{ok:'Marcar mesmo assim'}))return;}
+ }
+ var o={id:a.id||uid(),data:data,hora:hora,clienteId:cid,sv:sv,preco:preco,min:min,obs:$('fo').value.trim(),status:st,lem:a.lem&&a.data===data&&a.hora===hora};
+ if(a.id)DB.agend[DB.agend.findIndex(function(x){return x.id===a.id})]=o;else DB.agend.push(o);
+ save();S.date=data;S.view='agenda';toast('Horário salvo');render();
+}
+async function delAg(){
+ if(!await dlg('Excluir este horário de vez?',{ok:'Excluir'}))return;
+ DB.agend=DB.agend.filter(function(x){return x.id!==S.edit.id});save();go('agenda');
+}
+
+/* ---------- clientes ---------- */
+function resumoCli(c){
+ var f=DB.agend.filter(function(a){return a.clienteId===c.id&&a.status==='ok'}).sort(function(a,b){return a.data<b.data?-1:1});
+ return {n:f.length,total:f.reduce(function(s,a){return s+(+a.preco||0)},0),ult:f.length?f[f.length-1]:null};
+}
+function listaCli(){
+ var q=S.q.toLowerCase(),l=DB.clientes.filter(function(c){return !q||c.nome.toLowerCase().indexOf(q)>=0||String(c.tel).indexOf(q)>=0}).sort(byNome);
+ if(!l.length)return '<div class="mut" style="text-align:center;padding:10px">Nenhuma cliente'+(q?' encontrada':' cadastrada ainda')+'.</div>';
+ return l.map(function(c){var r=resumoCli(c);
+  return '<div class="item" onclick="openCli(\''+c.id+'\')"><div><b>'+esc(c.nome)+'</b><div class="mut">'+esc(c.tel||'sem telefone')+'</div></div><div class="mut" style="text-align:right">'+(r.ult?'última: '+fmtData(r.ult.data).slice(0,5)+'<br>'+r.n+' visita'+(r.n>1?'s':''):'ainda não veio')+'</div></div>'}).join('');
+}
+function vClientes(){
+ return '<div class="row"><input type="text" id="busca" placeholder="Buscar por nome ou telefone" value="'+esc(S.q)+'" oninput="S.q=this.value;$(\'lc\').innerHTML=listaCli()"><button class="btn" onclick="openCli(null)">+ Cliente</button></div><div class="card" id="lc">'+listaCli()+'</div>';
+}
+function openCli(id){S.cli=id;S.view='ficha';render()}
+function vFicha(){
+ var c=S.cli?cliById(S.cli):{nome:'',tel:'',obs:''};
+ var out='<div class="card"><button class="btn sec sm" onclick="go(\'clientes\')">‹ Clientes</button><h2 style="margin-top:12px">'+(S.cli?'Ficha da cliente':'Nova cliente')+'</h2>'+
+  '<label class="lbl">Nome</label><input id="cn" type="text" class="full" value="'+esc(c.nome)+'"><label class="lbl">WhatsApp (com DDD)</label><input id="ct" type="tel" class="full" value="'+esc(c.tel)+'"><label class="lbl">Observações (alergias, preferências...)</label><textarea id="co">'+esc(c.obs||'')+'</textarea>'+
+  '<div class="row" style="margin-top:10px"><button class="btn" onclick="saveCli()">Salvar</button>'+(S.cli?'<button class="btn sec" onclick="S.date=hoje();novoAg(\''+S.cli+'\')">Agendar</button>'+(c.tel?'<a class="btn grn" target="_blank" rel="noopener" href="'+wa(c.tel,'Oi '+primeiroNome(c.nome)+'!')+'">WhatsApp</a>':'')+'<button class="btn red" onclick="delCli()">Excluir</button>':'')+'</div></div>';
+ if(S.cli){
+  var r=resumoCli(c),h=DB.agend.filter(function(a){return a.clienteId===c.id}).sort(function(a,b){return a.data+a.hora<b.data+b.hora?1:-1});
+  out+='<div class="card"><h2>Histórico</h2><div class="grid" style="margin-bottom:10px"><div class="stat"><b>'+r.n+'</b><span>visitas</span></div><div class="stat"><b>'+money(r.total)+'</b><span>total gasto</span></div></div>';
+  if(!h.length)out+='<div class="mut">Sem atendimentos ainda.</div>';
+  out+='<table>'+h.map(function(a){return '<tr onclick="editAg(\''+a.id+'\')" style="cursor:pointer"><td>'+fmtData(a.data).slice(0,5)+' '+a.hora+'</td><td>'+esc(svNome(a))+'</td><td>'+money(a.preco)+'</td><td><span class="chip '+(a.status==='ok'?'ok':(a.status==='ag'?'':'x'))+'">'+ST[a.status]+'</span></td></tr>'}).join('')+'</table></div>';
+ }
+ return out;
+}
+function saveCli(){
+ var nome=$('cn').value.trim();if(!nome){toast('Informe o nome');return}
+ var d={nome:nome,tel:$('ct').value.trim(),obs:$('co').value.trim()};
+ if(S.cli)Object.assign(cliById(S.cli),d);else DB.clientes.push(Object.assign({id:uid()},d));
+ save();toast('Cliente salva');go('clientes');
+}
+async function delCli(){
+ if(DB.agend.some(function(a){return a.clienteId===S.cli})){toast('Essa cliente tem histórico e não pode ser excluída.');return}
+ if(!await dlg('Excluir esta cliente?',{ok:'Excluir'}))return;
+ DB.clientes=DB.clientes.filter(function(c){return c.id!==S.cli});save();go('clientes');
+}
+
+/* ---------- retornos ---------- */
+function vRetornos(){
+ var l=retornos(),lim=DB.config.retorno;
+ var out='<div class="card"><h2>Clientes para chamar de volta</h2><div class="mut">Clientes que já vieram, mas estão há '+lim+' dias ou mais sem voltar e não têm novo horário marcado. Mude o prazo em Ajustes.</div></div>';
+ if(!l.length)return out+'<div class="card mut" style="text-align:center">Ninguém na lista por enquanto. 🎉</div>';
+ l.forEach(function(x){
+  var msg=fill(DB.config.msgRetorno,{nome:primeiroNome(x.c.nome),servico:svNome(x.ult)});
+  out+='<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+esc(x.c.nome)+'</b><div class="mut">Última vez: '+fmtData(x.ult.data)+' ('+x.dias+' dias) · '+esc(svNome(x.ult))+'</div></div>'+
+   '<div class="row" style="margin:0">'+(x.c.tel?'<a class="btn grn sm" target="_blank" rel="noopener" href="'+wa(x.c.tel,msg)+'">Chamar no WhatsApp</a>':'<span class="mut">sem telefone</span>')+'<button class="btn sec sm" onclick="S.date=hoje();novoAg(\''+x.c.id+'\')">Agendar</button></div></div></div>';
+ });
+ return out;
+}
+
+/* ---------- resumo ---------- */
+function vResumo(){
+ var m=S.month,all=DB.agend.filter(function(a){return a.data.slice(0,7)===m});
+ var ok=all.filter(function(a){return a.status==='ok'}),fat=ok.reduce(function(s,a){return s+(+a.preco||0)},0);
+ var falta=all.filter(function(a){return a.status==='falta'}).length,canc=all.filter(function(a){return a.status==='canc'}).length;
+ var novos=DB.clientes.filter(function(c){var f=DB.agend.filter(function(a){return a.clienteId===c.id&&a.status==='ok'}).sort(function(a,b){return a.data<b.data?-1:1})[0];return f&&f.data.slice(0,7)===m}).length;
+ var cont={};ok.forEach(function(a){(a.sv||[]).forEach(function(s){cont[s.nome]=(cont[s.nome]||0)+1})});
+ var rank=Object.keys(cont).sort(function(a,b){return cont[b]-cont[a]});
+ var y=+m.slice(0,4),mm=+m.slice(5,7);
+ return '<div class="card"><div class="row"><b>Mês:</b><input type="month" value="'+m+'" onchange="S.month=this.value||hoje().slice(0,7);render()"></div><h2>'+MESES[mm-1]+' de '+y+'</h2>'+
+  '<div class="grid"><div class="stat"><b>'+money(fat)+'</b><span>faturamento</span></div><div class="stat"><b>'+ok.length+'</b><span>atendimentos</span></div><div class="stat"><b>'+money(ok.length?fat/ok.length:0)+'</b><span>ticket médio</span></div><div class="stat"><b>'+novos+'</b><span>clientes novas</span></div><div class="stat"><b>'+falta+'</b><span>faltas</span></div><div class="stat"><b>'+canc+'</b><span>cancelamentos</span></div></div></div>'+
+  '<div class="card"><h2>Serviços mais feitos</h2>'+(rank.length?'<table>'+rank.map(function(n){return '<tr><td>'+esc(n)+'</td><td style="text-align:right"><b>'+cont[n]+'</b></td></tr>'}).join('')+'</table>':'<div class="mut">Nenhum atendimento concluído neste mês. Toque em "✔ Atendeu" na agenda para registrar.</div>')+'</div>';
+}
+
+/* ---------- ajustes ---------- */
+function vAjustes(){
+ var c=DB.config;
+ return '<div class="card"><h2>Seu salão</h2><label class="lbl">Nome</label><input id="an" type="text" class="full" value="'+esc(c.nome)+'" onchange="cfg()">'+
+  '<div class="row"><div style="flex:1"><label class="lbl">Abre às</label><input id="ai" type="time" class="full" value="'+c.ini+'" onchange="cfg()"></div><div style="flex:1"><label class="lbl">Fecha às</label><input id="af" type="time" class="full" value="'+c.fim+'" onchange="cfg()"></div></div>'+
+  '<div class="row"><div style="flex:1"><label class="lbl">Menor janela livre (min)</label><input id="ap" type="number" min="5" step="5" class="full" value="'+c.passo+'" onchange="cfg()"></div><div style="flex:1"><label class="lbl">Chamar de volta após (dias)</label><input id="ar" type="number" min="7" class="full" value="'+c.retorno+'" onchange="cfg()"></div></div></div>'+
+  '<div class="card"><h2>Serviços</h2>'+DB.servicos.map(function(s,i){return '<div class="row"><input type="text" value="'+esc(s.nome)+'" onchange="svEdit('+i+',\'nome\',this.value)"><input type="number" style="width:90px" step="0.01" value="'+s.preco+'" onchange="svEdit('+i+',\'preco\',this.value)"><input type="number" style="width:76px" step="5" value="'+s.min+'" onchange="svEdit('+i+',\'min\',this.value)"><button class="btn red sm" onclick="svDel('+i+')">✕</button></div>'}).join('')+
+  '<div class="mut">Nome · valor (R$) · duração (min)</div><button class="btn sec" style="margin-top:8px" onclick="svAdd()">+ Serviço</button></div>'+
+  '<div class="card"><h2>Mensagens do WhatsApp</h2><div class="mut">Use {nome} {dia} {hora} {servico}</div><label class="lbl">Lembrete de horário</label><textarea id="m1" onchange="cfg()">'+esc(c.msgLembrete)+'</textarea><label class="lbl">Chamar cliente de volta</label><textarea id="m2" onchange="cfg()">'+esc(c.msgRetorno)+'</textarea></div>'+
+  '<div class="card"><h2>Backup</h2><div class="mut" style="margin-bottom:8px">Os dados ficam salvos <b>neste aparelho</b>. Faça backup toda semana e para usar em outro aparelho: exporte aqui e importe lá.</div><div class="row"><button class="btn sec" onclick="exportar()">Exportar backup</button><label class="btn sec" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" style="display:none" onchange="importar(this.files[0])"></label></div></div>';
+}
+function cfg(){
+ var c=DB.config;c.nome=$('an').value.trim()||'Meu Salão';c.ini=$('ai').value||'08:00';c.fim=$('af').value||'19:00';
+ c.passo=Math.max(5,parseInt($('ap').value)||30);c.retorno=Math.max(7,parseInt($('ar').value)||45);c.msgLembrete=$('m1').value;c.msgRetorno=$('m2').value;save();tabs();toast('Salvo');
+}
+function svEdit(i,k,v){var s=DB.servicos[i];s[k]=(k==='nome')?v.trim():(parseFloat(v)||0);save();toast('Salvo')}
+async function svDel(i){if(!await dlg('Remover o serviço "'+DB.servicos[i].nome+'"? Atendimentos antigos continuam guardados.',{ok:'Remover'}))return;DB.servicos.splice(i,1);save();render()}
+function svAdd(){DB.servicos.push({id:uid(),nome:'Novo serviço',preco:0,min:30});save();render()}
+function exportar(){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));
+ a.download='backup-salao-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function importar(f){
+ if(!f)return;var r=new FileReader();
+ r.onload=async function(){
+  try{var s=JSON.parse(r.result);if(!s||!s.agend||!s.clientes)throw 0;
+   if(!await dlg('Isso substitui os dados deste aparelho pelos do backup. Continuar?',{ok:'Importar'}))return;
+   var d=defaults();s.config=Object.assign(d.config,s.config||{});DB=s;save();toast('Backup importado');render();
+  }catch(e){toast('Arquivo de backup inválido')}
+ };r.readAsText(f);
+}
+render();
+</script>
+</body>
+</html>
