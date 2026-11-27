@@ -71,51 +71,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 <script>
 var KEY='salao_v1';
-/* ---------- acesso por código ---------- */
-var SEGREDO='a65a837c8ab3b0ec47adc3dc'; // tem de ser igual ao do gerador de códigos
-var CONTATO='';                         // seu WhatsApp com DDD (só números). Ex.: 32999990000
-function h53(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
- h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
-function sigDe(id,exp6){return h53(SEGREDO+'|'+id+'|'+exp6).toString(36).toUpperCase().padStart(6,'0').slice(-6)}
-function diaSeguro(){ // não deixa "voltar o relógio" do celular para estender o acesso
- var h=hoje(),v='';try{v=localStorage.getItem('salao_visto')||''}catch(e){}
- if(v>h)return v;try{localStorage.setItem('salao_visto',h)}catch(e){}return h;
-}
-function checkCode(raw){
- var c=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
- var m=/^([A-Z0-9]{2,8})-(\d{6})-([A-Z0-9]{6})$/.exec(c);
- if(!m||sigDe(m[1],m[2])!==m[3])return {ok:false,erro:'Código inválido. Confira se digitou igual ao recebido.'};
- var exp='20'+m[2].slice(0,2)+'-'+m[2].slice(2,4)+'-'+m[2].slice(4,6),h=diaSeguro();
- if(exp<h)return {ok:false,expirado:true,exp:exp,erro:'Seu acesso venceu em '+fmtData(exp)+'.'};
- return {ok:true,exp:exp,dias:diasEntre(h,exp),id:m[1],code:c};
-}
-function acessoAtual(){
- var code='';try{code=localStorage.getItem('salao_acesso')||''}catch(e){}
- if(!code)return {ok:false,erro:''};
- return checkCode(code);
-}
-function linkContato(txt,cls){
- var d=String(CONTATO).replace(/\D/g,'');if(!d)return '';
- return '<a class="btn '+(cls||'grn')+'" target="_blank" rel="noopener" href="https://wa.me/55'+d+'?text='+encodeURIComponent(txt)+'">'+(cls==='sec sm'?'Falar para renovar':'Falar para liberar meu acesso')+'</a>';
-}
-function renderGate(ac){
- $('nav').innerHTML='';$('ttl').textContent='💇‍♀️ Agenda do Salão';
- var lk=linkContato('Olá! Quero liberar meu acesso à Agenda do Salão.');
- $('app').innerHTML='<div class="card" style="max-width:420px;margin:24px auto"><h2 style="font-size:20px;text-align:center">'+(ac.expirado?'Acesso vencido':'Código de acesso')+'</h2>'+
-  (ac.erro?'<div class="warn">'+esc(ac.erro)+'</div>':'')+
-  '<p class="mut" style="text-align:center">Digite o código que você recebeu para usar a agenda.</p>'+
-  '<input id="cod" type="text" class="full" autocapitalize="characters" autocomplete="off" placeholder="EX.: ANA-261231-K3F9QZ">'+
-  '<button class="btn big" style="margin-top:10px" onclick="usarCodigo(\'cod\')">Entrar</button>'+
-  (lk?'<div style="margin-top:10px;text-align:center">'+lk+'</div>':'')+
-  (DB.agend.length||DB.clientes.length?'<div class="mut" style="margin-top:16px;text-align:center">Seus dados continuam salvos neste aparelho.<br><button class="btn sec sm" style="margin-top:8px" onclick="exportar()">Exportar meu backup</button></div>':'')+'</div>';
-}
-function usarCodigo(idInput){
- var v=$(idInput).value;if(!v.trim()){toast('Digite o código');return}
- var r=checkCode(v);
- if(!r.ok){if(idInput==='cod')renderGate(r);else toast(r.erro);return}
- try{localStorage.setItem('salao_acesso',r.code)}catch(e){}
- toast('Acesso liberado até '+fmtData(r.exp));render();
-}
+
 var DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var ST={ag:'Agendado',ok:'Atendido',falta:'Faltou',canc:'Cancelado'};
@@ -195,8 +151,6 @@ function tabs(){
 }
 function go(v){S.view=v;render()}
 function render(){
- var ac=acessoAtual();S.ac=ac;
- if(!ac.ok){renderGate(ac);return}
  tabs();
  var f={agenda:vAgenda,form:vForm,clientes:vClientes,ficha:vFicha,retornos:vRetornos,resumo:vResumo,ajustes:vAjustes}[S.view];
  $('app').innerHTML=f();
@@ -208,7 +162,6 @@ function vAgenda(){
  var ds=S.date,h=hoje(),amanha=addDays(h,1);
  var d0=parseD(ds),ini=addDays(ds,-d0.getDay());
  var out='';
- if(S.ac&&S.ac.ok&&S.ac.dias<=5)out+='<div class="warn">⚠ Seu acesso '+(S.ac.dias<=0?'vence <b>hoje</b>':'vence em <b>'+S.ac.dias+' dia'+(S.ac.dias>1?'s':'')+'</b> ('+fmtData(S.ac.exp)+')')+'. '+linkContato('Olá! Quero renovar meu acesso à Agenda do Salão.','sec sm')+'</div>';
  out+='<div class="dateRow"><button onclick="mover(-1)">‹</button><input type="date" value="'+ds+'" onchange="S.date=this.value||hoje();render()"><button onclick="mover(1)">›</button></div>';
  out+='<div class="week">';
  for(var i=0;i<7;i++){var x=addDays(ini,i),n=ativos(x).length;
@@ -375,9 +328,7 @@ function vResumo(){
 /* ---------- ajustes ---------- */
 function vAjustes(){
  var c=DB.config;
- var ac=S.ac||{};
- return '<div class="card"><h2>Acesso</h2><div class="mut" style="margin-bottom:8px">'+(ac.ok?'Liberado até <b>'+fmtData(ac.exp)+'</b> ('+ac.dias+' dia'+(ac.dias===1?'':'s')+' restantes).':'')+' Para renovar, digite o novo código recebido:</div><div class="row"><input id="cod2" type="text" autocapitalize="characters" autocomplete="off" placeholder="Novo código"><button class="btn sec" onclick="usarCodigo(\'cod2\')">Aplicar</button></div></div>'+
-  '<div class="card"><h2>Seu salão</h2><label class="lbl">Nome</label><input id="an" type="text" class="full" value="'+esc(c.nome)+'" onchange="cfg()">'+
+ return   '<div class="card"><h2>Seu salão</h2><label class="lbl">Nome</label><input id="an" type="text" class="full" value="'+esc(c.nome)+'" onchange="cfg()">'+
   '<div class="row"><div style="flex:1"><label class="lbl">Abre às</label><input id="ai" type="time" class="full" value="'+c.ini+'" onchange="cfg()"></div><div style="flex:1"><label class="lbl">Fecha às</label><input id="af" type="time" class="full" value="'+c.fim+'" onchange="cfg()"></div></div>'+
   '<div class="row"><div style="flex:1"><label class="lbl">Menor janela livre (min)</label><input id="ap" type="number" min="5" step="5" class="full" value="'+c.passo+'" onchange="cfg()"></div><div style="flex:1"><label class="lbl">Chamar de volta após (dias)</label><input id="ar" type="number" min="7" class="full" value="'+c.retorno+'" onchange="cfg()"></div></div></div>'+
   '<div class="card"><h2>Serviços</h2>'+DB.servicos.map(function(s,i){return '<div class="row"><input type="text" value="'+esc(s.nome)+'" onchange="svEdit('+i+',\'nome\',this.value)"><input type="number" style="width:90px" step="0.01" value="'+s.preco+'" onchange="svEdit('+i+',\'preco\',this.value)"><input type="number" style="width:76px" step="5" value="'+s.min+'" onchange="svEdit('+i+',\'min\',this.value)"><button class="btn red sm" onclick="svDel('+i+')">✕</button></div>'}).join('')+
